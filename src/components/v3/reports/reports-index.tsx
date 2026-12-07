@@ -35,6 +35,7 @@ import { PHOTOS as P08 } from "./undecided-fifth/photos"
 import { PHOTOS as P09 } from "./language-energy/photos"
 import { PHOTOS as P10 } from "./synthetic-consumers/photos"
 import { PHOTOS as GZ } from "./gen-z-unbound/photos"
+import { PHOTOS as P14 } from "./post-comprehensible/photos"
 
 const COPY = {
   en: {
@@ -77,6 +78,7 @@ const COVERS: Record<string, ReportPhoto | undefined> = {
   "gen-z-unbound-politics": GZ.part1,
   "gen-z-four-countries-one-generation": GZ.part2,
   "gen-z-trust-you-can-check": GZ.part3,
+  "riemann-proof-checked-not-understood": P14.hero,
 }
 
 const LATIN = "font-(family-name:--font-instrument)! **:font-(family-name:--font-instrument)!"

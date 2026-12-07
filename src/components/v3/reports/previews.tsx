@@ -33,6 +33,7 @@ import { FUNDING } from "./startup-concentration/data"
 import { SURVEY, group as pewGroup } from "./undecided-fifth/data"
 import { ENGLISH as LE_EN, PERSIAN as LE_FA, lang as leLang } from "./language-energy/data"
 import { RESULTS as SC_RESULTS } from "./synthetic-consumers/data"
+import { PROOF_SIZE as PC_SIZE } from "./post-comprehensible/data"
 import { COUNTRY_SPREAD as GZ_SPREAD, STRONG_PER_100 as GZ_STRONG, TRUSTED as GZ_TRUSTED } from "./gen-z-unbound/data"
 
 const W = 280
@@ -645,8 +646,50 @@ function GenZTrustPreview({ locale }: P) {
   )
 }
 
+// ── 14 · Log bars: the proof before and after its rewrite ──────────────────
+
+function PostComprehensiblePreview({ locale }: P) {
+  const m = fa(locale)
+  const mx = mxFor(m)
+  const an = anchorFor(m)
+  const X0 = 8
+  const BW = 220
+  const lo = 4
+  const hi = Math.log10(PC_SIZE.original.lines)
+  const w = (v: number) => BW * ((Math.log10(v) - lo) / (hi - lo))
+  const rows = [
+    { v: PC_SIZE.original.lines, en: "First proof, 20 Nov", fa: "اثبات اول، ۲۰ نوامبر", gold: true },
+    { v: PC_SIZE.compact.lines, en: "Rewrite, 25 Nov", fa: "بازنویسی، ۲۵ نوامبر", gold: false },
+  ]
+  const label = m
+    ? `خط کد Lean در اثبات فرضیه‌ی ریمان: نسخه‌ی اول ${n0(PC_SIZE.original.lines, locale)}، بازنویسیِ فشرده ${n0(PC_SIZE.compact.lines, locale)}.`
+    : `Lines of Lean in the Riemann Hypothesis proof: first version ${n0(PC_SIZE.original.lines, locale)}, compact rewrite ${n0(PC_SIZE.compact.lines, locale)}.`
+  return (
+    <Frame label={label}>
+      <text x={mx(X0)} y={14} textAnchor={ta(locale, an("start"))} direction={dirOf(locale)} className={TXT}>
+        {m ? "خط کد Lean (مقیاس لگاریتمی)" : "Lines of Lean (log scale)"}
+      </text>
+      {rows.map((row, i) => {
+        const y = 32 + i * 44
+        return (
+          <g key={i}>
+            <text x={mx(X0)} y={y + 6} textAnchor={ta(locale, an("start"))} direction={dirOf(locale)} className={row.gold ? TXT_PT : TXT}>
+              {m ? `${row.fa} · ${n0(row.v, locale)}` : `${row.en} · ${n0(row.v, locale)}`}
+            </text>
+            <Marks mirror={m}>
+              <rect x={X0} y={y + 12} width={BW} height={12} rx={2} className={`fill-v3-line ${CTX}`} />
+              <rect x={X0} y={y + 12} width={w(row.v)} height={12} rx={2} className={`${row.gold ? "fill-v3-light" : "fill-v3-mute"} ${row.gold ? GROW_PT : GROW}`} />
+            </Marks>
+          </g>
+        )
+      })}
+    </Frame>
+  )
+}
+
 /** One preview per report slug. A slug missing here simply shows no chart. */
 export const REPORT_PREVIEWS: Record<string, (p: P) => ReactNode> = {
+  "riemann-proof-checked-not-understood": PostComprehensiblePreview,
   "gen-z-trust-you-can-check": GenZTrustPreview,
   "gen-z-four-countries-one-generation": GenZCountriesPreview,
   "gen-z-unbound-politics": GenZPoliticsPreview,
@@ -673,5 +716,6 @@ export const PREVIEW_FACTS = {
   deepTimeDeg: (eventAge("lamprey") / EARTH_AGE) * 360,
   eightStocksTotal: COMPANIES.reduce((s, c) => s + c.cap, 0),
   eu27: EU27_GDP,
+  postComprehensible: { original: PC_SIZE.original.lines, compact: PC_SIZE.compact.lines },
   genz: { strongRight: GZ_STRONG, spread: GZ_SPREAD, doctor: GZ_TRUSTED.doctor },
 }

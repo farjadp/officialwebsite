@@ -246,6 +246,22 @@ move: quote the as-of date with the figure.
   "broadcast account" their best explanation, "not yet a finding".
   Persian: /fa/reports/gen-z-trust-you-can-check
 
+- /reports/riemann-proof-checked-not-understood — "Checked, Not Understood"
+  (2026-12-07). Jim VandeHei's Axios column "The age of post-comprehensible
+  AI" (7 Dec 2026) read against the primary record. Levent Alpöge (Anthropic)
+  released a Claude-assisted Lean proof of the Riemann Hypothesis (and GRH for
+  Dirichlet L-functions) on 20 Nov 2026: 175,187 files, 17,374,215 lines;
+  a rewrite (Sernau et al., 25 Nov) proves the same theorems in 112,827 lines
+  (compact) or 477,124 (readable). The Lean FRO and Mathlib Initiative
+  certified statement and proof on 21 Nov; independent kernels accepted it
+  (slowest end-to-end check 122 h 45 min; all finished by 27 Nov, per A.
+  Sutherland, MIT). Not refereed by humans, not published in a journal, no
+  Clay Institute ruling. The December encryption scare: asymptotic quantum
+  lattice results, no deployed scheme broken (Trail of Bits, 1 Dec; ONCD/NSA/
+  CISA, 2 Dec). 14 claims of the column checked. Conflict of interest: made
+  with Claude (Anthropic).
+  Persian: /fa/reports/riemann-proof-checked-not-understood
+
 ## Playbooks
 
 - /playbooks/claude-code-content-team — "A Content Team Inside Claude Code".

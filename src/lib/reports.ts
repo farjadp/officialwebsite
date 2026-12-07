@@ -389,6 +389,33 @@ export const REPORTS: ReportMeta[] = [
       },
     },
   },
+  {
+    slug: "riemann-proof-checked-not-understood",
+    number: 14,
+    published: "2026-12-07",
+    dataAsOf: "2026-12-07",
+    readMinutes: 9,
+    figure: "17.4M",
+    figureFa: "۱۷٫۴ میلیون",
+    copy: {
+      en: {
+        title: "Checked, Not Understood",
+        tagline: "The Riemann proof and the age of “post-comprehensible AI”",
+        summary:
+          "Axios says AI now makes discoveries almost nobody can follow, and points to a Claude-assisted proof of the Riemann Hypothesis. The record is more precise: the 17.4-million-line Lean proof was certified in a day and checked by independent kernels within a week, while human understanding has barely begun. Fourteen of the column's claims, checked.",
+        topic: "AI and mathematics",
+        figureLabel: "lines of Lean in the first proof, before a 113,000-line rewrite",
+      },
+      fa: {
+        title: "وارسی‌شده، نه فهمیده‌شده",
+        tagline: "اثبات ریمان و عصر «هوش مصنوعیِ فراتر از فهم»",
+        summary:
+          "Axios می‌گوید هوش مصنوعی حالا کشف‌هایی می‌کند که تقریباً کسی نمی‌تواند دنبالشان کند و به اثباتِ فرضیه‌ی ریمان با کمک Claude اشاره می‌کند. سوابق دقیق‌تر است: اثباتِ ۱۷٫۴ میلیون‌خطیِ Lean یک روزه تأیید شد و ظرف یک هفته هسته‌های مستقل وارسی‌اش کردند، در حالی که فهم انسانی تازه شروع شده. چهارده ادعای این یادداشت، وارسی‌شده.",
+        topic: "هوش مصنوعی و ریاضیات",
+        figureLabel: "خط کد Lean در اثبات اول، پیش از بازنویسیِ ۱۱۳ هزار خطی",
+      },
+    },
+  },
 ]
 
 /** Today's date in Toronto, ISO (YYYY-MM-DD): the day a scheduled report goes live. */
