@@ -37,7 +37,14 @@ import {
 type Social = { label: string; href: string; icon: "telegram" | "youtube" | "linkedin" }
 type Row = [string, string]
 
+type CohortBand = {
+  label: string
+  done: { name: string; status: string; facts: string[] }
+  next: { name: string; status: string; facts: string[]; cta: string }
+}
+
 type Copy = {
+  cohorts: CohortBand
   hero: {
     kicker: string
     title: string
@@ -87,6 +94,20 @@ const PHOTO_SPAN = "col-span-2 md:col-span-2 md:row-span-2"
 
 const COPY: Record<Locale, Copy> = {
   en: {
+    cohorts: {
+      label: "Where the Lab stands",
+      done: {
+        name: "Cohort 01 · Astaneh",
+        status: "Completed successfully",
+        facts: ["93 applications", "10 teams", "2 reached investor meetings"],
+      },
+      next: {
+        name: "Cohort 02",
+        status: "Applications open now",
+        facts: ["8 weeks", "3 teams", "free", "online"],
+        cta: "Apply for cohort two",
+      },
+    },
     hero: {
       kicker: "Founder Development Lab · cohort two: applications open",
       title: "A startup is not",
@@ -247,6 +268,20 @@ const COPY: Record<Locale, Copy> = {
     },
   },
   fa: {
+    cohorts: {
+      label: "Lab کجاست",
+      done: {
+        name: "کوهورت ۰۱ · آستانه",
+        status: "با موفقیت به پایان رسید",
+        facts: ["۹۳ درخواست", "۱۰ تیم", "۲ تیم تا جلسه با سرمایه‌گذار"],
+      },
+      next: {
+        name: "کوهورت ۰۲",
+        status: "پذیرش الان باز است",
+        facts: ["۸ هفته", "۳ تیم", "رایگان", "آنلاین"],
+        cta: "ثبت درخواست دوره‌ی دوم",
+      },
+    },
     hero: {
       kicker: "Founder Development Lab · پذیرش دوره‌ی دوم باز است",
       title: "استارتاپ،",
@@ -411,6 +446,66 @@ const COPY: Record<Locale, Copy> = {
 
 const SOCIAL_ICONS = { telegram: Send, youtube: Youtube, linkedin: Linkedin } as const
 
+/** Cohort one done, cohort two open — the first thing on the page. */
+function CohortStatus({ c, locale }: { c: CohortBand; locale: Locale }) {
+  const facts = (items: string[]) => (
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-v3-mute">
+      {items.map((f, i) => (
+        <li key={f} className="flex items-center gap-3">
+          {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-v3-line" />}
+          {f}
+        </li>
+      ))}
+    </ul>
+  )
+
+  return (
+    <section aria-label={c.label} className="border-b border-v3-line/70 pt-24 md:pt-28">
+      <div className="mx-auto grid w-full max-w-[1600px] gap-3 px-5 pb-6 md:grid-cols-[1fr_auto_1.15fr] md:items-stretch md:gap-4 md:px-10 lg:px-14">
+        <Reveal immediate className="flex">
+          <div className="flex w-full flex-col gap-3 rounded-2xl border border-v3-line/70 p-5 md:p-6">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-v3-mute rtl:tracking-normal">{c.done.name}</p>
+            <p className="flex items-center gap-2.5 font-v3-display text-xl text-v3-bone md:text-2xl">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-v3-light" aria-hidden />
+              {c.done.status}
+            </p>
+            {facts(c.done.facts)}
+          </div>
+        </Reveal>
+
+        <Reveal immediate delay={0.1} className="hidden items-center justify-center md:flex">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-v3-line/70 text-v3-light">
+            <Arrow locale={locale} className="h-4 w-4" />
+          </span>
+        </Reveal>
+
+        <Reveal immediate delay={0.18} className="flex">
+          <a
+            href="#apply"
+            className="group flex w-full flex-col gap-3 rounded-2xl border border-v3-light/60 bg-v3-raise p-5 transition-colors duration-300 hover:border-v3-light md:p-6 outline-none focus-visible:ring-2 focus-visible:ring-v3-light focus-visible:ring-offset-2 focus-visible:ring-offset-v3-ink"
+          >
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-v3-light rtl:tracking-normal">{c.next.name}</p>
+            <p className="flex items-center gap-3 font-v3-display text-xl text-v3-bone md:text-2xl">
+              <span aria-hidden className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-v3-light opacity-70 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-v3-light" />
+              </span>
+              {c.next.status}
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              {facts(c.next.facts)}
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-v3-light">
+                {c.next.cta}
+                <Arrow locale={locale} className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+              </span>
+            </div>
+          </a>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
 const BODY = "text-lg leading-relaxed text-v3-soft rtl:leading-loose"
 const STICKY = "flex flex-col gap-5 lg:sticky lg:top-28 lg:col-span-4 lg:self-start"
 
@@ -420,6 +515,7 @@ export function LabPage({ locale }: { locale: Locale }) {
 
   return (
     <V3Page>
+      <CohortStatus c={t.cohorts} locale={locale} />
       <PageHero
         kicker={t.hero.kicker}
         title={t.hero.title}
