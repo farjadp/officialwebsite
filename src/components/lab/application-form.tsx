@@ -68,7 +68,7 @@ const COPY = {
     },
     submitError: "Something went wrong. Please try again.",
     doneTitle: "Received. Thank you for the time.",
-    doneBody: "Your application came straight to me. Cohort one (Astaneh) is full, so you are now in the queue for the next one — when it opens, you will hear from me first.",
+    doneBody: "Your application came straight to me. I read every application for cohort two myself, and I will let you know the outcome by email or Telegram.",
     doneSign: "Farjad · Founder Development Lab",
   },
   fa: {
@@ -112,7 +112,7 @@ const COPY = {
     },
     submitError: "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
     doneTitle: "رسید. ممنون که وقت گذاشتید.",
-    doneBody: "درخواست‌تان مستقیم برای خودم آمد. کوهورت اول (آستانه) پر شده، پس الان در صف دوره‌ی بعدی هستید — وقتی باز شود، اول از همه با شما تماس می‌گیرم.",
+    doneBody: "درخواست‌تان مستقیم برای خودم آمد. همه‌ی درخواست‌های دوره‌ی دوم را خودم می‌خوانم و نتیجه را با ایمیل یا تلگرام به شما خبر می‌دهم.",
     doneSign: "فرجاد · Founder Development Lab",
   },
 } as const;
