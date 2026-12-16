@@ -85,7 +85,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       },
     ],
     portraitAlt: "Farjad, portrait",
-    labBadge: { title: "Founder Lab", detail: "8 weeks · 5 teams · free · English & فارسی", href: "/lab" },
+    labBadge: { title: "Founder Lab", detail: "Cohort 02 open · 3 teams · free", href: "/lab" },
     marquee: [
       "ISO 27001 Lead Auditor",
       "Schulich School of Business",
@@ -175,7 +175,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       },
     ],
     portraitAlt: "پرتره‌ی فرجاد",
-    labBadge: { title: "آزمایشگاه بنیان‌گذار", detail: "۸ هفته · ۵ تیم · رایگان · فارسی و انگلیسی", href: "/fa/lab" },
+    labBadge: { title: "آزمایشگاه بنیان‌گذار", detail: "پذیرش کوهورت ۰۲ باز است · ۳ تیم · رایگان", href: "/fa/lab" },
     marquee: [
       "ممیز ارشد ISO 27001",
       "دانشکده‌ی کسب‌وکار شولیک",
