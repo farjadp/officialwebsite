@@ -20,10 +20,10 @@ export const metadata: Metadata = {
     alternates: localeAlternates("/lab", "en"),
     title: "Founder Development Lab | Farjad Pourmohammad",
     description:
-        "Eight weeks of real work on your startup — five teams, free. From idea to evidence, mentored directly by Farjad Pourmohammad.",
+        "Eight weeks of real work on your startup — three teams, free. From idea to evidence, mentored directly by Farjad Pourmohammad.",
     openGraph: {
         title: "Founder Development Lab — from idea to evidence",
-        description: "Eight weeks, five teams, free. Every week we work on your startup's real problem.",
+        description: "Eight weeks, three teams, free. Every week we work on your startup's real problem.",
         images: [{ url: "/images/og-logo.png", width: 1200, height: 630, alt: "Founder Development Lab" }],
     },
 }
