@@ -1,6 +1,7 @@
 // ============================================================================
 // File Path: src/components/v3/pages/lab.tsx
-// Why: /lab and /fa/lab (Founder Development Lab, cohort one: Astaneh) in the
+// Why: /lab and /fa/lab (Founder Development Lab; cohort one, Astaneh, is done
+//      and cohort two is open for applications) in the
 //      v3 "Light" look, one component for both locales. Every word is carried
 //      over from the v2 pages; only the look changed. The Persian page keeps
 //      its Persian-only artefacts (the Telegram channel cards); the English
@@ -74,7 +75,7 @@ type Copy = {
   fit: { yesTitle: string; yes: string[]; noTitle: string; no: string[] }
   photos: { title: string; lead: string; items: { src: string; alt: string; caption: string; span?: string }[] }
   perks: { title: string; body: string; cta: string } | null
-  apply: { closedTitle: string; closedBody: string; title: string; lead: string; footer: string }
+  apply: { noticeTitle: string; noticeBody: string; title: string; lead: string; footer: string }
 }
 
 const Strong = ({ children }: { children: ReactNode }) => <strong className="font-semibold text-v3-bone">{children}</strong>
@@ -87,13 +88,13 @@ const PHOTO_SPAN = "col-span-2 md:col-span-2 md:row-span-2"
 const COPY: Record<Locale, Copy> = {
   en: {
     hero: {
-      kicker: "Founder Development Lab · from idea to evidence",
+      kicker: "Founder Development Lab · cohort two: applications open",
       title: "A startup is not",
       accent: "four pages of business plan and a pitch deck.",
       p1: "After all these years working with founders — and my own time inside a startup — I have come to one conclusion: you cannot pull a startup out of books and frameworks. Filling in a lean canvas is not the same as having a startup.",
       p2: (
         <>
-          So I set up something small: <Strong>eight weeks, five teams, free.</Strong> Every week we sit down and work on your startup&apos;s real problem — no lectures, no certificate. At the end you either continue with evidence, or you learn from evidence that you should not. Both are progress.
+          So I set up something small: <Strong>eight weeks, three teams, free.</Strong> Every week we sit down and work on your startup&apos;s real problem — no lectures, no certificate. At the end you either continue with evidence, or you learn from evidence that you should not. Both are progress.
         </>
       ),
       apply: "Application form",
@@ -115,7 +116,7 @@ const COPY: Record<Locale, Copy> = {
     },
     strip: [
       { to: 8, label: "weeks" },
-      { to: 5, label: "teams" },
+      { to: 3, label: "teams" },
       { value: "free", label: "" },
     ],
     mentoring: {
@@ -158,7 +159,7 @@ const COPY: Record<Locale, Copy> = {
       ),
       lead: "The same thing I wrote on the channel; no more, no less.",
       rows: [
-        ["Capacity", "Five teams. No more, because I spend real time."],
+        ["Capacity", "Three teams this cohort. No more, because I spend real time."],
         ["Length", "Eight weeks."],
         ["Group session", "90 minutes each week — 20 minutes concept, 50 minutes hot seat, 20 minutes decisions and next steps."],
         ["Private session", "1:1 with each team every second week — weeks 2, 4, 6 and 8."],
@@ -237,23 +238,23 @@ const COPY: Record<Locale, Copy> = {
       cta: "Perk partners",
     },
     apply: {
-      closedTitle: "Cohort one — Astaneh — is closed",
-      closedBody:
-        "Five teams were accepted and the work has started. If you fill in the form below, you will be among my priorities for the next cohort — when it opens, you will hear from me first.",
-      title: "Apply for the next cohort",
-      lead: "It takes five minutes, and an honest answer matters more than a complete one. When the next cohort opens these forms are reviewed first — this is not the final application.",
-      footer: "Cohort ’26 · Toronto / Online ·",
+      noticeTitle: "Astaneh, cohort one, is done. Applications for cohort two are open.",
+      noticeBody:
+        "Cohort one drew 93 applications. I meant to take five teams and took ten. Three teams or founders stayed to the last week, and two reached a meeting with investors. Some dropped out in weeks three and five, and one founder changed direction entirely. Cohort two runs on the same idea: assumption → evidence → decision.",
+      title: "Apply for cohort two",
+      lead: "It takes five minutes, and an honest answer matters more than a complete one. I read every application myself; this time I am taking only three teams, and admission follows review. I don't ask you for money. I ask for your time, honesty, commitment and follow-through.",
+      footer: "Cohort 02 · Online ·",
     },
   },
   fa: {
     hero: {
-      kicker: "Founder Development Lab · از ایده تا شواهد",
+      kicker: "Founder Development Lab · پذیرش دوره‌ی دوم باز است",
       title: "استارتاپ،",
       accent: "چهار صفحه بیزینس‌پلن و یک پیچ‌دک نیست.",
       p1: "بعد از این‌همه سال سر و کله زدن با فاندرها — و تجربه‌ی خودم توی استارتاپ — به یک چیز رسیده‌ام: راه انداختن استارتاپ را نمی‌شود از لابه‌لای کتاب‌ها و فریمورک‌ها درآورد. لین کانواس پر کردن، استارتاپ داشتن نیست.",
       p2: (
         <>
-          برای همین یک دوره‌ی کوچک گذاشته‌ام: <Strong>۸ هفته، ۵ تیم، رایگان.</Strong> هر هفته می‌نشینیم روی مسئله‌ی واقعیِ استارتاپ شما کار می‌کنیم — نه سخنرانی، نه مدرک. آخرش یا با شواهد ادامه می‌دهید، یا با شواهد می‌فهمید که نباید ادامه دهید. هر دو پیشرفت است.
+          برای همین یک دوره‌ی کوچک گذاشته‌ام: <Strong>۸ هفته، ۳ تیم، رایگان.</Strong> هر هفته می‌نشینیم روی مسئله‌ی واقعیِ استارتاپ شما کار می‌کنیم — نه سخنرانی، نه مدرک. آخرش یا با شواهد ادامه می‌دهید، یا با شواهد می‌فهمید که نباید ادامه دهید. هر دو پیشرفت است.
         </>
       ),
       apply: "فرم درخواست",
@@ -275,7 +276,7 @@ const COPY: Record<Locale, Copy> = {
     },
     strip: [
       { to: 8, label: "هفته" },
-      { to: 5, label: "تیم" },
+      { to: 3, label: "تیم" },
       { value: "رایگان", label: "" },
     ],
     mentoring: {
@@ -326,7 +327,7 @@ const COPY: Record<Locale, Copy> = {
       ),
       lead: "همان‌چیزی که توی کانال نوشتم؛ نه کمتر، نه بیشتر.",
       rows: [
-        ["ظرفیت", "۵ تیم. بیشتر نمی‌گیرم، چون وقت واقعی می‌گذارم."],
+        ["ظرفیت", "این دوره فقط ۳ تیم. بیشتر نمی‌گیرم، چون وقت واقعی می‌گذارم."],
         ["طول دوره", "۸ هفته."],
         ["جلسه‌ی گروهی", "هر هفته ۹۰ دقیقه — ۲۰ دقیقه Concept، ۵۰ دقیقه Hot Seat، ۲۰ دقیقه تصمیم و قدم بعد."],
         ["جلسه‌ی خصوصی", "هر دو هفته یک‌بار، ۱:۱ با هر تیم — هفته‌های ۲، ۴، ۶ و ۸."],
@@ -398,12 +399,12 @@ const COPY: Record<Locale, Copy> = {
     },
     perks: null,
     apply: {
-      closedTitle: "کوهورت اول — آستانه — بسته شد",
-      closedBody:
-        "۵ تیم پذیرش شدند و کار شروع شده. اگر فرم زیر را پر کنید، برای دوره‌ی بعدی جزو اولویت‌های من خواهید بود — وقتی باز شود، اول از همه با شما تماس می‌گیرم.",
-      title: "فرم درخواست برای دوره‌ی بعدی",
-      lead: "پنج دقیقه وقت می‌گیرد و جواب صادقانه مهم‌تر از جواب کامل است. دوره‌ی بعدی که باز شود، این فرم‌ها اول بررسی می‌شوند — این فرم اپلیکیشن نهایی نیست.",
-      footer: "Cohort ’26 · Toronto / Online ·",
+      noticeTitle: "آستانه تمام شد. پذیرش دوره‌ی دوم باز است.",
+      noticeBody:
+        "برای دوره‌ی اول ۹۳ درخواست رسید. قرار بود ۵ تیم انتخاب کنم، ۱۰ تا انتخاب کردم. سه تیم یا فاندر تا هفته‌ی آخر ماندند و دو تا به جلسه با سرمایه‌گذار رسیدند. بعضی‌ها هفته‌ی سوم و پنجم کنار کشیدند و مسیر یکی از فاندرها کلاً عوض شد. دوره‌ی دوم هم با همان فلسفه است: فرض ← شاهد ← تصمیم.",
+      title: "فرم درخواست دوره‌ی دوم",
+      lead: "پنج دقیقه وقت می‌گیرد و جواب صادقانه مهم‌تر از جواب کامل است. همه‌ی درخواست‌ها را خودم می‌خوانم؛ این بار فقط ۳ تیم می‌پذیرم و پذیرش بعد از بررسی درخواست‌هاست. از شما پولی نمی‌خواهم؛ وقت، صداقت، تعهد و اجرا می‌خواهم.",
+      footer: "Cohort 02 · Online ·",
     },
   },
 }
@@ -484,7 +485,7 @@ export function LabPage({ locale }: { locale: Locale }) {
         }
       />
 
-      {/* ── Eight weeks, five teams, free ───────────────────────────── */}
+      {/* ── Eight weeks, three teams, free ───────────────────────────── */}
       <section className="border-b border-v3-line/70">
         <div className="mx-auto grid w-full max-w-[1600px] grid-cols-3 px-5 md:px-10 lg:px-14">
           {t.strip.map((s, i) => (
@@ -763,8 +764,8 @@ export function LabPage({ locale }: { locale: Locale }) {
                   <CheckCircle2 className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="flex flex-col gap-2">
-                  <p className="font-v3-display text-xl text-v3-bone md:text-2xl">{t.apply.closedTitle}</p>
-                  <p className="leading-relaxed text-v3-soft rtl:leading-loose">{t.apply.closedBody}</p>
+                  <p className="font-v3-display text-xl text-v3-bone md:text-2xl">{t.apply.noticeTitle}</p>
+                  <p className="leading-relaxed text-v3-soft rtl:leading-loose">{t.apply.noticeBody}</p>
                 </div>
               </div>
             </Card>

@@ -15,11 +15,11 @@ export const metadata: Metadata = {
     alternates: localeAlternates("/lab", "fa"),
   title: "Founder Development Lab | فرجاد پورمحمد",
   description:
-    "۸ هفته کار واقعی روی استارتاپ شما — ۵ تیم، رایگان. از ایده تا شواهد، با منتورشیپ مستقیم فرجاد پورمحمد.",
+    "۸ هفته کار واقعی روی استارتاپ شما — ۳ تیم، رایگان. از ایده تا شواهد، با منتورشیپ مستقیم فرجاد پورمحمد.",
   openGraph: {
     title: "Founder Development Lab — از ایده تا شواهد",
     description:
-      "۸ هفته، ۵ تیم، رایگان. هر هفته روی مسئله‌ی واقعی استارتاپ شما کار می‌کنیم.",
+      "۸ هفته، ۳ تیم، رایگان. هر هفته روی مسئله‌ی واقعی استارتاپ شما کار می‌کنیم.",
     images: [{ url: "/images/og-logo.png", width: 1200, height: 630, alt: "Founder Development Lab" }],
   },
 }
