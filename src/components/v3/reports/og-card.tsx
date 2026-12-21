@@ -16,6 +16,7 @@
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { Locale } from "@/lib/nav"
+import { shapePersianWord } from "@/lib/persian-shaping"
 import type { ReportMeta } from "@/lib/reports"
 
 /**
@@ -307,6 +308,72 @@ export function OgIndexCard({ locale, count, kind = "report" }: { locale: Locale
       >
         <div style={{ display: "flex", color: BONE }}>{t.name}</div>
         <T rtl={rtl}>{t.foot}</T>
+      </div>
+    </div>
+  )
+}
+
+/** The card for one article: its title is the whole point, so it gets the room. */
+export function OgArticleCard({ locale, title, date }: { locale: Locale; title: string; date: string }) {
+  const rtl = locale === "fa"
+  const row = rtl ? ("row-reverse" as const) : ("row" as const)
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        background: INK,
+        color: BONE,
+        padding: "64px 72px",
+        fontFamily: "Body",
+        position: "relative",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: -180,
+          left: rtl ? 520 : -180,
+          width: 700,
+          height: 1000,
+          transform: "rotate(18deg)",
+          background: "linear-gradient(90deg, rgba(232,196,138,0) 0%, rgba(232,196,138,0.10) 50%, rgba(232,196,138,0) 100%)",
+          display: "flex",
+        }}
+      />
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: MUTE, flexDirection: row }}>
+        <T rtl={rtl} style={{ color: LIGHT }}>{rtl ? "یادداشت" : "Essay"}</T>
+        <div style={{ display: "flex" }}>farjadp.info</div>
+      </div>
+      <T
+        rtl={rtl}
+        style={{
+          fontFamily: rtl ? "Body" : "Display",
+          fontSize: 84,
+          lineHeight: 1.35,
+          letterSpacing: rtl ? 0 : "-0.02em",
+          maxWidth: 900,
+          alignSelf: rtl ? "flex-end" : "flex-start",
+        }}
+      >
+        {rtl ? title.split(/\s+/).map((w) => shapePersianWord(w) ?? w).join(" ") : title}
+      </T>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          borderTop: `1px solid ${LINE}`,
+          paddingTop: 26,
+          fontSize: 25,
+          color: MUTE,
+          flexDirection: row,
+        }}
+      >
+        <div style={{ display: "flex", color: BONE }}>{rtl ? "فرجاد" : "Farjad"}</div>
+        <T rtl={rtl}>{date}</T>
       </div>
     </div>
   )

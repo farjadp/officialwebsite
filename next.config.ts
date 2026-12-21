@@ -24,12 +24,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // The Persian blog routes rendered the same English post records as /blog
-      // — the Post model has no locale, so both paths read one row. Rather than
-      // keep 97 indexable English articles on Persian URLs, the routes were
-      // deleted and the traffic sent to the article it was always showing.
-      { source: "/fa/blog", destination: "/blog", permanent: true },
-      { source: "/fa/blog/:slug", destination: "/blog/:slug", permanent: true },
+      // /fa/blog is served again, for posts written in Persian. The old URLs
+      // that showed English posts there are redirected to /blog/:slug by
+      // app/fa/(public)/blog/[slug]/page.tsx, which knows a post's language.
 
       // /series, /series/[slug] and /topics were hardcoded placeholders, and
       // /series/anything returned 200 with identical content. Deleted.

@@ -52,9 +52,6 @@ type RouteKey = keyof typeof ROUTES
  * A route missing from this map is assumed to exist in both.
  */
 const AVAILABILITY: Partial<Record<RouteKey, { en: boolean; fa: boolean }>> = {
-    // No Persian blog: the Post model has no locale, so /fa/blog was deleted
-    // on 8 Sep and 301s to /blog. Flip this only once real Persian posts exist.
-    blog: { en: true, fa: false },
     // Persian-only: this has never had an English counterpart.
     bookClub: { en: false, fa: true },
     // Persian-only by design: a plain-language introduction written for
@@ -248,7 +245,7 @@ export const NAV: Record<Locale, NavLabels> = {
         mentorshipNote: "پذیرش کوهورت ۰۲ · ۳ تیم",
         perks: "همکاری و پرک",
         perksNote: "ارائه‌ی Perk به تیم‌ها",
-        blogNote: "یادداشت‌های بلند",
+        blogNote: "تجربه‌ها، به قلم خودم",
         reportsNote: "عددهایی که چک کردم، بعد کشیدم",
         playbooksNote: "قدم‌به‌قدم، آزموده و تاریخ‌دار",
         bookClubNote: "دورهمی کتاب‌خوانی",

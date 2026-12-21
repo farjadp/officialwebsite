@@ -12,6 +12,7 @@ import { Post, PostStatus, Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { runWaterfallPipeline } from "@/lib/social-publisher"
+import { postPath } from "@/lib/blog"
 import { waitUntil } from "@vercel/functions"
 
 export type CreatePostInput = {
@@ -35,18 +36,20 @@ export type UpdatePostInput = Partial<CreatePostInput> & {
 
 export async function getPosts(params?: {
     status?: PostStatus
+    locale?: "en" | "fa"
     categoryId?: string
     tagId?: string
     page?: number
     limit?: number
     query?: string
 }) {
-    const { status, categoryId, tagId, page = 1, limit = 10, query } = params || {}
+    const { status, locale, categoryId, tagId, page = 1, limit = 10, query } = params || {}
     const skip = (page - 1) * limit
 
     const where: Prisma.PostWhereInput = {
         AND: [
             status ? { status } : {},
+            locale ? { locale } : {},
             categoryId ? { categories: { some: { id: categoryId } } } : {},
             tagId ? { tags: { some: { id: tagId } } } : {},
             query ? {
@@ -65,7 +68,8 @@ export async function getPosts(params?: {
                 categories: true,
                 tags: true,
             },
-            orderBy: { createdAt: 'desc' },
+            // A Persian post can be older than its row: it is dated by publishedAt.
+            orderBy: locale === 'fa' ? { publishedAt: 'desc' } : { createdAt: 'desc' },
             skip,
             take: limit,
         }),
@@ -191,7 +195,7 @@ export async function updatePost(data: UpdatePostInput) {
             }
         })
         revalidatePath('/admin/posts')
-        revalidatePath(`/blog/${post.slug}`)
+        revalidatePath(postPath(post))
 
         // ─── Auto-publish on first PUBLISH ────────────────────
         if (isNewPublish && post.content) {

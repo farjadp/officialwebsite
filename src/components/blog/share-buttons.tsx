@@ -18,13 +18,21 @@ import { toast } from "sonner"
 
 interface ShareButtonsProps {
     title: string
-    slug: string
+    /** Site path of the article, locale prefix included. */
+    path: string
+    locale?: "en" | "fa"
 }
+
+const COPY = {
+    en: { copied: "Copied", linkCopied: "Link copied", toast: "Link copied to clipboard", copy: "Copy link" },
+    fa: { copied: "کپی شد", linkCopied: "لینک کپی شد", toast: "لینک کپی شد", copy: "کپی لینک" },
+} as const
 
 const CONTROL =
     "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-v3-line px-4 py-2.5 text-sm text-v3-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-v3-light/60 hover:text-v3-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-light focus-visible:ring-offset-2 focus-visible:ring-offset-v3-ink"
 
-export function ShareButtons({ title, slug }: ShareButtonsProps) {
+export function ShareButtons({ title, path, locale = "en" }: ShareButtonsProps) {
+    const t = COPY[locale]
     const [copied, setCopied] = useState(false)
 
     // The origin is read after mount, not during render: reading it during
@@ -32,12 +40,12 @@ export function ShareButtons({ title, slug }: ShareButtonsProps) {
     // one, which React reported as a hydration mismatch on every post.
     const [origin, setOrigin] = useState('')
     useEffect(() => setOrigin(window.location.origin), [])
-    const shareUrl = `${origin}/blog/${slug}`
+    const shareUrl = `${origin}${path}`
 
     const handleCopy = () => {
         navigator.clipboard.writeText(shareUrl)
         setCopied(true)
-        toast.success("Link copied to clipboard")
+        toast.success(t.toast)
         setTimeout(() => setCopied(false), 2000)
     }
 
@@ -73,11 +81,11 @@ export function ShareButtons({ title, slug }: ShareButtonsProps) {
             <button
                 type="button"
                 onClick={handleCopy}
-                aria-label={copied ? "Link copied" : "Copy link"}
+                aria-label={copied ? t.linkCopied : t.copy}
                 className={`${CONTROL} min-w-11`}
             >
                 {copied ? <Check className="h-4 w-4" aria-hidden /> : <LinkIcon className="h-4 w-4" aria-hidden />}
-                <span aria-hidden>{copied ? "Copied" : "Copy link"}</span>
+                <span aria-hidden>{copied ? t.copied : t.copy}</span>
             </button>
         </div>
     )

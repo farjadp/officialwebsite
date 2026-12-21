@@ -26,7 +26,7 @@ async function getLatestPosts(): Promise<HomePost[]> {
   const timeout = new Promise<HomePost[]>((resolve) => setTimeout(() => resolve([]), 3000))
   const query = prisma.post
     .findMany({
-      where: { status: "PUBLISHED" },
+      where: { status: "PUBLISHED", locale: "en" },
       orderBy: { createdAt: "desc" },
       take: 3,
       select: {

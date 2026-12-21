@@ -39,6 +39,7 @@ Tool scores are conversation starters, not assessments — see /terms.
 - /services/digital-systems: AI and custom systems for SMEs
 - /tools: All free founder diagnostics
 - /blog: In-depth articles on startups, systems and strategy (English)
+- /fa/blog: Personal essays (Persian)
 - /reports: Short data reports, each figure checked against a named source (English and Persian)
 - /playbooks: Step-by-step guides, every command tested and dated (English and Persian)
 - /portfolio: Case studies, startups built and companies advised

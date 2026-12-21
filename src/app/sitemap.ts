@@ -13,6 +13,7 @@
 import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
 import { SITE_URL } from '@/lib/seo'
+import { postPath } from '@/lib/blog'
 import { PORTFOLIO_ITEMS } from './(public)/portfolio/data'
 import { liveReports, reportModified } from '@/lib/reports'
 import { PLAYBOOKS, playbookModified } from '@/lib/playbooks'
@@ -54,17 +55,11 @@ const BILINGUAL_PATHS = [
     '/work',
     '/lab',
     '/lab/perks',
+    '/blog',
     '/reports',
     '/playbooks',
     '/privacy',
     '/terms',
-]
-
-/** English-only routes — no Persian twin exists. */
-const EN_ONLY_PATHS = [
-    // The blog is English-only. The Persian blog routes rendered the same post
-    // records under Persian URLs and were deleted.
-    '/blog',
 ]
 
 /** Persian-only routes. */
@@ -102,7 +97,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             entry(path, priorityFor(path, 'en'), 'monthly'),
             entry(`/fa${path}`, priorityFor(path, 'fa'), 'monthly'),
         ]),
-        ...EN_ONLY_PATHS.map((path) => entry(path, priorityFor(path, 'en'), 'monthly')),
         ...FA_ONLY_PATHS.map((path) => entry(`/fa${path}`, priorityFor(path, 'fa'), 'monthly')),
     ]
 
@@ -143,10 +137,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     try {
         const posts = await prisma.post.findMany({
             where: { status: 'PUBLISHED' },
-            select: { slug: true, updatedAt: true },
+            select: { slug: true, locale: true, updatedAt: true },
         })
         postEntries = posts.map((post) =>
-            entry(`/blog/${post.slug}`, 0.9, 'weekly', post.updatedAt)
+            entry(postPath(post), 0.9, 'weekly', post.updatedAt)
         )
     } catch (e) {
         console.error('Failed to query posts for sitemap generation', e)
