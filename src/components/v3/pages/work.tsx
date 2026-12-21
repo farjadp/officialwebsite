@@ -9,9 +9,8 @@
 //        - two ventures had `link: "#"`, a "View Project" link to nowhere;
 //          the link is shown only when there is somewhere to go.
 //        - the English footer linked /essays, which only exists as a
-//          redirect to /blog; it now links /blog directly. There is no
-//          Persian blog (see hasRoute in lib/nav), so /fa/work keeps
-//          pointing at the English /blog, as it did before.
+//          redirect to /blog; it now links /blog directly, and /fa/work
+//          links the Persian /fa/blog.
 // Env / Identity: React Server Component
 // ============================================================================
 

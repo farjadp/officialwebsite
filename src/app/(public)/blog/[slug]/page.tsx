@@ -9,9 +9,10 @@
 // ============================================================================
 
 import { getPost } from "@/app/actions/posts"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { Metadata } from "next"
 import { SITE_URL, canonicalOnly } from "@/lib/seo"
+import { postLocale, postPath } from "@/lib/blog"
 import { BlogPost } from "@/components/v3/pages/blog-post"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -28,8 +29,8 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     return {
         title: post.seoTitle || post.title,
         description: post.seoDescription || post.excerpt,
-        // English-only: the Persian blog routes were deleted, so there is no
-        // alternate to declare.
+        // Each article is written in one language, so there is no alternate
+        // to declare. Persian ones live under /fa/blog.
         alternates: canonicalOnly(`/blog/${slug}`),
         openGraph: {
             title: post.seoTitle || post.title,
@@ -46,6 +47,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     const post = await getPost(slug)
 
     if (!post) notFound()
+    if (postLocale(post) === "fa") permanentRedirect(postPath(post))
 
     const jsonLd = {
         "@context": "https://schema.org",

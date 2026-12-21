@@ -16,12 +16,9 @@
 import { useState, useEffect } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
+import type { Heading } from '@/lib/blog'
+import { localDigits } from '@/lib/digits'
 
-export interface Heading {
-    id: string
-    text: string
-    level: number
-}
 
 interface DifficultyInfo {
     label: string
@@ -30,6 +27,7 @@ interface DifficultyInfo {
 }
 
 interface ArticleSidebarProps {
+    locale?: 'en' | 'fa'
     headings: Heading[]
     excerpt: string | null
     targetAudience: string
@@ -43,12 +41,34 @@ interface ArticleSidebarProps {
 
 const ARRIVE: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
+const COPY = {
+    en: {
+        reading: 'Reading',
+        progress: 'Reading progress',
+        done: 'Done reading',
+        almost: 'Almost done',
+        left: (m: string) => `~${m} min left`,
+        toc: 'On this page',
+        top: 'Back to top',
+    },
+    fa: {
+        reading: 'پیشرفت مطالعه',
+        progress: 'پیشرفت مطالعه',
+        done: 'تمام شد',
+        almost: 'چیزی نمانده',
+        left: (m: string) => `حدود ${m} دقیقه مانده`,
+        toc: 'در این صفحه',
+        top: 'برگشت به بالا',
+    },
+} as const
+
 /** A small uppercase label above a block. */
 function Label({ children }: { children: React.ReactNode }) {
-    return <p className="text-[10px] uppercase tracking-[0.18em] text-v3-mute">{children}</p>
+    return <p className="text-[10px] uppercase tracking-[0.18em] text-v3-mute rtl:text-xs rtl:tracking-normal">{children}</p>
 }
 
 export function ArticleSidebar({
+    locale = 'en',
     headings,
     excerpt,
     targetAudience,
@@ -56,6 +76,7 @@ export function ArticleSidebar({
     relatedService,
     realReadingTime,
 }: ArticleSidebarProps) {
+    const t = COPY[locale]
     const reduce = useReducedMotion()
     const [activeId, setActiveId] = useState('')
     const [readingProgress, setReadingProgress] = useState(0)
@@ -110,13 +131,13 @@ export function ArticleSidebar({
             {/* ── Reading Progress ──────────────────────────── */}
             <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-3">
-                    <Label>Reading</Label>
-                    <span className="text-xs tabular-nums text-v3-light">{readingProgress}%</span>
+                    <Label>{t.reading}</Label>
+                    <span className="text-xs tabular-nums text-v3-light">{localDigits(readingProgress, locale)}{locale === 'fa' ? '٪' : '%'}</span>
                 </div>
                 <div
                     className="relative h-px bg-v3-line"
                     role="progressbar"
-                    aria-label="Reading progress"
+                    aria-label={t.progress}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={readingProgress}
@@ -129,15 +150,15 @@ export function ArticleSidebar({
                     />
                 </div>
                 <p className="text-[11px] text-v3-mute">
-                    {readingProgress === 100 ? 'Done reading' : minutesLeft === 0 ? 'Almost done' : `~${minutesLeft} min left`}
+                    {readingProgress === 100 ? t.done : minutesLeft === 0 ? t.almost : t.left(localDigits(minutesLeft, locale))}
                 </p>
             </div>
 
             {/* ── Table of Contents ─────────────────────────── */}
             {headings.length > 0 && (
                 <div className="flex flex-col gap-3 border-t border-v3-line/70 pt-6">
-                    <Label>On this page</Label>
-                    <nav aria-label="On this page" className="flex flex-col">
+                    <Label>{t.toc}</Label>
+                    <nav aria-label={t.toc} className="flex flex-col">
                         {headings.map((h) => {
                             const active = activeId === h.id
                             return (
@@ -162,8 +183,8 @@ export function ArticleSidebar({
                 </div>
             )}
 
-            {/* ── Before You Read ───────────────────────────── */}
-            <div className="flex flex-col gap-4 border-t border-v3-line/70 pt-6">
+            {/* ── Before You Read (English only) ────────────── */}
+            {locale === 'en' && <div className="flex flex-col gap-4 border-t border-v3-line/70 pt-6">
                 <Label>Before You Read</Label>
 
                 {excerpt && (
@@ -199,7 +220,7 @@ export function ArticleSidebar({
                         </Link>
                     </p>
                 )}
-            </div>
+            </div>}
 
             {/* ── Back to top ───────────────────────────────── */}
             {readingProgress > 15 && (
@@ -208,7 +229,7 @@ export function ArticleSidebar({
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                     className="inline-flex min-h-11 w-full items-center justify-center border-t border-v3-line/70 text-[11px] text-v3-mute transition-colors duration-300 hover:text-v3-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-light"
                 >
-                    ↑ Back to top
+                    ↑ {t.top}
                 </button>
             )}
         </div>

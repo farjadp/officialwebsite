@@ -1,9 +1,11 @@
 // ============================================================================
 // File Path: src/components/v3/pages/blog-post.tsx
-// Why: /blog/[slug] in the v3 "Light" look. English only — the Persian blog
-//      was deleted and /fa/blog redirects to this one. Every helper, query and
-//      shortcode rule is the v2 page's own, carried over untouched; the post
-//      copy is the CMS's. Only the look changed.
+// Why: One article in the v3 "Light" look, for /blog/[slug] (English) and
+//      /fa/blog/[slug] (Persian). `locale` picks the furniture around the text;
+//      the text itself is the CMS's. The Persian page leaves out what only
+//      exists in English or is guessed from English keywords: the audience and
+//      level labels, the related-service match, the tool promo, and the
+//      related article injected into the middle of the body.
 //
 //      The body HTML comes from the admin editor, so it is styled with
 //      Tailwind's typography plugin on a dark ground (prose-invert) plus
@@ -20,59 +22,16 @@ import { ScorecardWidget } from "@/components/public/scorecard-widget"
 import { VaultAssetWidget } from "@/components/public/vault-asset-widget"
 import { RelatedArticleWidget } from "@/components/public/related-article-widget"
 import { ShareButtons } from "@/components/blog/share-buttons"
-import { ArticleSidebar, type Heading } from "@/components/public/article-sidebar"
+import { ArticleSidebar } from "@/components/public/article-sidebar"
 import { ToolPromoWidget } from "@/components/public/tool-promo-widget"
 import { ArticleCtaCard } from "@/components/blog/article-cta-card"
 import { ReadingProgress } from "@/components/v3/reading-progress"
+import { calculateReadingTime, formatPostDateFa, processContent } from "@/lib/blog"
+import { localDigits } from "@/lib/digits"
+import { localePath, type Locale } from "@/lib/nav"
 import { Chip, Headline, Parallax, Reveal, V3Button, V3Page } from "@/components/v3/kit"
 
 export type BlogPostView = NonNullable<Awaited<ReturnType<typeof getPost>>>
-
-// ─── Real reading time from content ──────────────────────────────────────────
-function calculateReadingTime(html: string): number {
-    const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-    const words = text.split(' ').filter(Boolean).length
-    return Math.max(1, Math.ceil(words / 200))
-}
-
-// ─── Parse headings + inject IDs for TOC ─────────────────────────────────────
-function processContent(html: string): { processedHtml: string; headings: Heading[] } {
-    // 1. Remove <h1> tags entirely (they shouldn't be in the body, the title is in the header)
-    let cleanHtml = html.replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/gi, '')
-
-    // 2. Remove leading images (possibly wrapped in <p> tags) that appear at the very beginning
-    cleanHtml = cleanHtml.replace(/^(?:\s*<p>\s*<img[^>]+>\s*<\/p>\s*)+/i, '')
-    cleanHtml = cleanHtml.replace(/^(?:\s*<img[^>]+>\s*)+/i, '')
-
-    const headings: Heading[] = []
-    const usedIds = new Set<string>()
-
-    const processedHtml = cleanHtml.replace(
-        /<(h[23])([^>]*)>([\s\S]*?)<\/\1>/gi,
-        (match, tag, attrs, content) => {
-            if (/\bid=/i.test(attrs)) return match
-            const level = parseInt(tag[1])
-            const plainText = content.replace(/<[^>]+>/g, '').trim()
-            if (!plainText) return match
-
-            const baseId = plainText
-                .toLowerCase()
-                .replace(/[^\w\s]/g, '')
-                .trim()
-                .replace(/\s+/g, '-')
-                .slice(0, 60)
-
-            let id = baseId
-            let n = 1
-            while (usedIds.has(id)) id = `${baseId}-${n++}`
-            usedIds.add(id)
-            headings.push({ id, text: plainText, level })
-            return `<${tag}${attrs} id="${id}">${content}</${tag}>`
-        }
-    )
-
-    return { processedHtml, headings }
-}
 
 // ─── View counter (fire-and-forget) ──────────────────────────────────────────
 async function incrementView(id: string) {
@@ -173,12 +132,55 @@ const PROSE = [
     "[&_mark]:bg-v3-light/20 [&_mark]:text-v3-bone [&_mark]:px-1 [&_mark]:rounded-sm",
 ].join(" ")
 
+const COPY = {
+    en: {
+        all: "All Articles",
+        minRead: "min read",
+        views: "views",
+        topics: "Topics in this article:",
+        useful: "Found this useful?",
+        share: "Share it with someone who needs to read this.",
+        related: "Continue Reading",
+        initial: "F",
+        name: "Farjad",
+        role: "Startup Advisor · Product Strategist · Former CTO",
+        bio: "I write about the unglamorous truth of building real businesses — no hype, no shortcuts, just patterns that work.",
+        book: "Book a Discovery Call",
+        more: "More Articles",
+    },
+    fa: {
+        all: "همه‌ی یادداشت‌ها",
+        minRead: "دقیقه مطالعه",
+        views: "بازدید",
+        topics: "موضوع‌های این یادداشت:",
+        useful: "به کارت آمد؟",
+        share: "برای کسی بفرست که لازم است این را بخواند.",
+        related: "ادامه‌ی مطالعه",
+        initial: "ف",
+        name: "فرجاد",
+        role: "هوش مصنوعی · منتورشیپ · کوچینگ",
+        bio: "از واقعیت بی‌زرق‌وبرق ساختن کسب‌وکار می‌نویسم؛ بدون هیاهو و بدون میان‌بر.",
+        book: "رزرو جلسه",
+        more: "یادداشت‌های دیگر",
+    },
+} as const
+
 /** A quiet horizontal rule between the blocks that follow the article. */
 function Rule({ className }: { className?: string }) {
     return <hr className={`border-v3-line/70 ${className ?? ""}`} />
 }
 
-export async function BlogPost({ post }: { post: BlogPostView }) {
+/** Persian needs more leading and no negative tracking. */
+const PROSE_FA = "prose-p:leading-[2.1] prose-li:leading-[2.1] prose-headings:tracking-normal prose-headings:leading-snug"
+
+export async function BlogPost({ post, locale = "en" }: { post: BlogPostView; locale?: Locale }) {
+    const t = COPY[locale]
+    const isFa = locale === "fa"
+    const blogHref = localePath(locale, "/blog")
+    // Persian articles are dated by when they were first published, which can be
+    // years before the row was created. English keeps the date it always showed.
+    const date = isFa ? post.publishedAt ?? post.createdAt : post.createdAt
+
     // Fire-and-forget view increment
     incrementView(post.id)
 
@@ -191,6 +193,7 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
         relatedPosts = await prisma.post.findMany({
             where: {
                 status: "PUBLISHED",
+                locale,
                 id: { not: post.id },
                 OR: [
                     { tags: { some: { id: { in: tagIds } } } },
@@ -233,7 +236,7 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
     let processedHtml = processed.processedHtml
 
     // Auto-inject a Related Article if the author hasn't manually placed one
-    if (!processedHtml.includes('[RELATED_ARTICLE') && relatedPosts.length > 0) {
+    if (!isFa && !processedHtml.includes('[RELATED_ARTICLE') && relatedPosts.length > 0) {
         // Find all paragraph ends
         const paragraphEndMatches = Array.from(processedHtml.matchAll(/<\/p>/gi))
         // If the article has at least 4 paragraphs, inject it in the middle
@@ -258,11 +261,11 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                     <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 pt-12 md:pt-16">
                         <Reveal immediate className="mb-10">
                             <Link
-                                href="/blog"
+                                href={blogHref}
                                 className="group inline-flex min-h-11 items-center gap-2 text-sm text-v3-mute transition-colors hover:text-v3-light"
                             >
                                 <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180" aria-hidden />
-                                All Articles
+                                {t.all}
                             </Link>
                         </Reveal>
 
@@ -291,21 +294,25 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                         )}
 
                         <Reveal immediate delay={0.22} className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-v3-mute">
-                            <time className="inline-flex items-center gap-1.5" dateTime={post.createdAt.toISOString()}>
+                            <time className="inline-flex items-center gap-1.5" dateTime={date.toISOString()}>
                                 <Calendar className="h-3.5 w-3.5" aria-hidden />
-                                {format(new Date(post.createdAt), "MMMM d, yyyy")}
+                                {isFa ? formatPostDateFa(date) : format(new Date(date), "MMMM d, yyyy")}
                             </time>
                             <span aria-hidden className="text-v3-line">·</span>
                             <span className="inline-flex items-center gap-1.5">
                                 <Clock className="h-3.5 w-3.5" aria-hidden />
-                                {realReadingTime} min read
+                                {localDigits(realReadingTime, locale)} {t.minRead}
                             </span>
                             <span aria-hidden className="text-v3-line">·</span>
-                            <span>{post.views.toLocaleString()} views</span>
-                            <span aria-hidden className="text-v3-line">·</span>
-                            <span className={`rounded-full border px-3 py-1 text-xs ${difficulty.color}`}>
-                                {difficulty.label}
-                            </span>
+                            <span>{post.views.toLocaleString(isFa ? "fa-IR" : undefined)} {t.views}</span>
+                            {!isFa && (
+                                <>
+                                    <span aria-hidden className="text-v3-line">·</span>
+                                    <span className={`rounded-full border px-3 py-1 text-xs ${difficulty.color}`}>
+                                        {difficulty.label}
+                                    </span>
+                                </>
+                            )}
                         </Reveal>
                     </div>
                 </header>
@@ -318,6 +325,7 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                         <aside className="hidden lg:block">
                             <div className="v3-under-header sticky">
                                 <ArticleSidebar
+                                    locale={locale}
                                     headings={headings}
                                     excerpt={post.excerpt}
                                     targetAudience={targetAudience}
@@ -347,7 +355,7 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                             )}
 
                             {/* ── Article body ──────────────────────────────── */}
-                            <div className={PROSE}>
+                            <div className={isFa ? `${PROSE} ${PROSE_FA}` : PROSE}>
                                 {processedHtml.split(SHORTCODE_REGEX).map((part, index) => {
                                     if (!part) return null
 
@@ -383,18 +391,20 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                                 })}
                             </div>
 
-                            <ArticleCtaCard locale="en" />
+                            <ArticleCtaCard locale={locale} />
 
-                            <div className="mb-8 mt-16">
-                                <ToolPromoWidget />
-                            </div>
+                            {!isFa && (
+                                <div className="mb-8 mt-16">
+                                    <ToolPromoWidget />
+                                </div>
+                            )}
 
                             <Rule className="my-10" />
 
                             {/* Article Tags */}
                             {post.tags.length > 0 && (
                                 <div className="mb-10">
-                                    <p className="mb-3 text-sm font-semibold text-v3-bone">Topics in this article:</p>
+                                    <p className="mb-3 text-sm font-semibold text-v3-bone">{t.topics}</p>
                                     <div className="flex flex-wrap gap-2">
                                         {post.tags.map((t) => (
                                             <Chip key={t.id}>#{t.name}</Chip>
@@ -406,10 +416,10 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                             {/* Share */}
                             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                                 <div>
-                                    <p className="text-sm font-semibold text-v3-bone">Found this useful?</p>
-                                    <p className="mt-0.5 text-xs text-v3-mute">Share it with someone who needs to read this.</p>
+                                    <p className="text-sm font-semibold text-v3-bone">{t.useful}</p>
+                                    <p className="mt-0.5 text-xs text-v3-mute">{t.share}</p>
                                 </div>
-                                <ShareButtons title={post.title} slug={post.slug} />
+                                <ShareButtons title={post.title} path={`${blogHref}/${post.slug}`} locale={locale} />
                             </div>
 
                             <Rule className="my-10" />
@@ -417,12 +427,12 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                             {/* Related Articles */}
                             {relatedPosts.length > 0 && (
                                 <div className="flex flex-col gap-6">
-                                    <Headline as="h2" size="card" className="text-xl">Continue Reading</Headline>
+                                    <Headline as="h2" size="card" className="text-xl">{t.related}</Headline>
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         {relatedPosts.map((related, i) => (
                                             <Reveal key={related.slug} delay={i * 0.08}>
                                                 <Link
-                                                    href={`/blog/${related.slug}`}
+                                                    href={`${blogHref}/${related.slug}`}
                                                     className="group flex h-full flex-col justify-between gap-6 rounded-2xl border border-v3-line/80 p-6 transition-all duration-500 hover:-translate-y-1 hover:border-v3-light/60 hover:bg-v3-raise"
                                                 >
                                                     <div className="flex flex-col gap-4">
@@ -442,7 +452,7 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                                                     {related.readingTime && (
                                                         <span className="inline-flex items-center gap-1.5 border-t border-v3-line/70 pt-4 text-xs text-v3-mute">
                                                             <Clock className="h-3.5 w-3.5" aria-hidden />
-                                                            {related.readingTime} min read
+                                                            {localDigits(related.readingTime, locale)} {t.minRead}
                                                         </span>
                                                     )}
                                                 </Link>
@@ -455,22 +465,22 @@ export async function BlogPost({ post }: { post: BlogPostView }) {
                             {/* Author */}
                             <div className="mt-12 flex flex-col items-start gap-5 rounded-2xl border border-v3-line/80 bg-v3-raise p-7 sm:flex-row">
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-v3-light/50 font-v3-display text-lg text-v3-light">
-                                    F
+                                    {t.initial}
                                 </div>
                                 <div className="flex flex-1 flex-col gap-2">
                                     <div>
-                                        <p className="font-v3-display text-lg text-v3-bone">Farjad</p>
-                                        <p className="mt-0.5 text-xs text-v3-mute">Startup Advisor · Product Strategist · Former CTO</p>
+                                        <p className="font-v3-display text-lg text-v3-bone">{t.name}</p>
+                                        <p className="mt-0.5 text-xs text-v3-mute">{t.role}</p>
                                     </div>
                                     <p className="text-sm leading-relaxed text-v3-soft">
-                                        I write about the unglamorous truth of building real businesses — no hype, no shortcuts, just patterns that work.
+                                        {t.bio}
                                     </p>
                                     <div className="flex flex-wrap items-center gap-3 pt-2">
-                                        <V3Button href="/booking" locale="en" className="px-6 py-3 text-sm">
-                                            Book a Discovery Call
+                                        <V3Button href={localePath(locale, "/booking")} locale={locale} className="px-6 py-3 text-sm">
+                                            {t.book}
                                         </V3Button>
-                                        <V3Button href="/blog" variant="secondary" locale="en" className="px-6 py-3 text-sm">
-                                            More Articles
+                                        <V3Button href={blogHref} variant="secondary" locale={locale} className="px-6 py-3 text-sm">
+                                            {t.more}
                                         </V3Button>
                                     </div>
                                 </div>
