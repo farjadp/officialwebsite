@@ -36,6 +36,7 @@ import {
 
 type Social = { label: string; href: string; icon: "telegram" | "youtube" | "linkedin" }
 type Row = [string, string]
+type Shot = { src: string; width: number; height: number; alt: string }
 
 type CohortBand = {
   label: string
@@ -81,7 +82,7 @@ type Copy = {
   lens: { title: ReactNode; lead: string; questions: string[]; after: string }
   fit: { yesTitle: string; yes: string[]; noTitle: string; no: string[] }
   photos: { title: string; lead: string; items: { src: string; alt: string; caption: string; span?: string }[] }
-  voices: { title: string; lead: string; note: string | null; items: { text: string; who: string }[] }
+  voices: { title: string; lead: string; note: string | null; shotLabel: string; items: { text: string; who: string; shot: Shot }[] }
   perks: { title: string; body: string; cta: string } | null
   apply: { noticeTitle: string; noticeBody: string; title: string; lead: string; footer: string }
 }
@@ -257,19 +258,23 @@ const COPY: Record<Locale, Copy> = {
     voices: {
       title: "Astaneh, in their own words",
       lead: "A few of the messages founders sent me after the cohort. No names. One of them is from someone who left part-way through.",
-      note: "Translated from Persian. Names withheld.",
+      note: "Translated from Persian. Names withheld; the screenshots are the original messages.",
+      shotLabel: "Original message",
       items: [
         {
           text: "It was a really good programme. I never expected it to be like this. I've worked in several accelerators, but what you taught was in another league. … If anyone from the next cohort needs help, you can count on me.",
           who: "Astaneh founder · Telegram message",
+          shot: { src: "/images/lab/voices/astaneh-voice-1.jpg", width: 540, height: 293, alt: "Screenshot of the original Telegram message, in Persian" },
         },
         {
           text: "I read the week-two report. In fact I read it several times. … It is the first time I have read a report like this from a mentor. … I learned a great deal from it.",
           who: "Astaneh participant · after the week-two report",
+          shot: { src: "/images/lab/voices/astaneh-voice-2.jpg", width: 744, height: 246, alt: "Screenshot of the original message, in Persian" },
         },
         {
           text: "… Astaneh was unmatched too. Although I didn't have the honour of continuing, I learned lessons in those few sessions.",
           who: "A participant who left mid-cohort",
+          shot: { src: "/images/lab/voices/astaneh-voice-3.jpg", width: 476, height: 173, alt: "Screenshot of the original message, in Persian, with personal details blacked out" },
         },
       ],
     },
@@ -455,19 +460,23 @@ const COPY: Record<Locale, Copy> = {
     voices: {
       title: "آستانه، از زبان خودشان",
       lead: "چند پیامی که بچه‌ها بعد از دوره برایم فرستادند — بدون اسم. یکی‌شان از کسی است که وسط راه کنار کشید.",
-      note: null,
+      note: "اسم‌ها حذف شده؛ تصویرها خودِ پیام‌ها هستند.",
+      shotLabel: "پیام اصلی",
       items: [
         {
           text: "خیلی دوره‌ی خوبی بود واقعاً. اصلاً فکر نمی‌کردم این‌جوری باشه. با این‌که توی چند تا شتاب‌دهنده کار کردم، ولی واقعاً چیزهایی که شما یاد دادید تو یک لیگ دیگه بود. … اگر هم کسی از بچه‌های دوره‌ی بعد کمک خواست، می‌تونید روی من حساب کنید.",
           who: "فاندر آستانه · پیام تلگرام",
+          shot: { src: "/images/lab/voices/astaneh-voice-1.jpg", width: 540, height: 293, alt: "تصویر پیام اصلی در تلگرام" },
         },
         {
           text: "متن گزارش هفته‌ی دوم را خواندم. البته چند بار خواندم. … اولین باری است که چنین گزارشی از یک منتور می‌خوانم. … از متن گزارش هم بسیار آموختم.",
           who: "شرکت‌کننده‌ی آستانه · بعد از گزارش هفته‌ی دوم",
+          shot: { src: "/images/lab/voices/astaneh-voice-2.jpg", width: 744, height: 246, alt: "تصویر پیام اصلی" },
         },
         {
           text: "… آستانه هم بی‌نظیر بود؛ اگرچه من افتخار ادامه دادن نداشتم، ولی طی همون چند جلسه درس‌ها گرفتم.",
           who: "شرکت‌کننده‌ای که وسط دوره کنار کشید",
+          shot: { src: "/images/lab/voices/astaneh-voice-3.jpg", width: 476, height: 173, alt: "تصویر پیام اصلی، با جزئیات شخصیِ پوشانده‌شده" },
         },
       ],
     },
@@ -874,6 +883,22 @@ export function LabPage({ locale }: { locale: Locale }) {
                   <Quote className="h-6 w-6 shrink-0 text-v3-light rtl:-scale-x-100" aria-hidden />
                   <p className="flex-1 text-lg leading-relaxed text-v3-bone rtl:leading-loose">{v.text}</p>
                   <figcaption className="border-t border-v3-line/70 pt-4 text-sm text-v3-mute">{v.who}</figcaption>
+                  <a
+                    href={v.shot.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/shot flex flex-col gap-2 outline-none focus-visible:ring-2 focus-visible:ring-v3-light focus-visible:ring-offset-2 focus-visible:ring-offset-v3-ink"
+                  >
+                    <span className="text-xs text-v3-mute transition-colors group-hover/shot:text-v3-light">{t.voices.shotLabel} ↗</span>
+                    <Image
+                      src={v.shot.src}
+                      alt={v.shot.alt}
+                      width={v.shot.width}
+                      height={v.shot.height}
+                      sizes="(max-width: 768px) 90vw, 30vw"
+                      className="h-auto w-full rounded-lg border border-v3-line/70 opacity-90 transition-opacity duration-300 group-hover/shot:opacity-100"
+                    />
+                  </a>
                 </figure>
               </Card>
             </Reveal>
