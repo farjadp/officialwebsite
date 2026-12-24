@@ -36,7 +36,7 @@ import {
 
 type Social = { label: string; href: string; icon: "telegram" | "youtube" | "linkedin" }
 type Row = [string, string]
-type Shot = { src: string; width: number; height: number; alt: string }
+type Shot = { src: string; width: number; height: number; alt: string; maxW: string }
 
 type CohortBand = {
   label: string
@@ -264,17 +264,17 @@ const COPY: Record<Locale, Copy> = {
         {
           text: "It was a really good programme. I never expected it to be like this. I've worked in several accelerators, but what you taught was in another league. … If anyone from the next cohort needs help, you can count on me.",
           who: "Astaneh founder · Telegram message",
-          shot: { src: "/images/lab/voices/astaneh-voice-1.jpg", width: 540, height: 293, alt: "Screenshot of the original Telegram message, in Persian" },
+          shot: { src: "/images/lab/voices/astaneh-voice-1.jpg", width: 540, height: 293, maxW: "max-w-[540px]", alt: "Screenshot of the original Telegram message, in Persian" },
         },
         {
           text: "I read the week-two report. In fact I read it several times. … It is the first time I have read a report like this from a mentor. … I learned a great deal from it.",
           who: "Astaneh participant · after the week-two report",
-          shot: { src: "/images/lab/voices/astaneh-voice-2.jpg", width: 744, height: 246, alt: "Screenshot of the original message, in Persian" },
+          shot: { src: "/images/lab/voices/astaneh-voice-2-message.jpg", width: 462, height: 184, maxW: "max-w-[462px]", alt: "Screenshot of the original message, in Persian" },
         },
         {
           text: "… Astaneh was unmatched too. Although I didn't have the honour of continuing, I learned lessons in those few sessions.",
           who: "A participant who left mid-cohort",
-          shot: { src: "/images/lab/voices/astaneh-voice-3.jpg", width: 476, height: 173, alt: "Screenshot of the original message, in Persian, with personal details blacked out" },
+          shot: { src: "/images/lab/voices/astaneh-voice-3.jpg", width: 476, height: 173, maxW: "max-w-[476px]", alt: "Screenshot of the original message, in Persian, with personal details blacked out" },
         },
       ],
     },
@@ -466,17 +466,17 @@ const COPY: Record<Locale, Copy> = {
         {
           text: "خیلی دوره‌ی خوبی بود واقعاً. اصلاً فکر نمی‌کردم این‌جوری باشه. با این‌که توی چند تا شتاب‌دهنده کار کردم، ولی واقعاً چیزهایی که شما یاد دادید تو یک لیگ دیگه بود. … اگر هم کسی از بچه‌های دوره‌ی بعد کمک خواست، می‌تونید روی من حساب کنید.",
           who: "فاندر آستانه · پیام تلگرام",
-          shot: { src: "/images/lab/voices/astaneh-voice-1.jpg", width: 540, height: 293, alt: "تصویر پیام اصلی در تلگرام" },
+          shot: { src: "/images/lab/voices/astaneh-voice-1.jpg", width: 540, height: 293, maxW: "max-w-[540px]", alt: "تصویر پیام اصلی در تلگرام" },
         },
         {
           text: "متن گزارش هفته‌ی دوم را خواندم. البته چند بار خواندم. … اولین باری است که چنین گزارشی از یک منتور می‌خوانم. … از متن گزارش هم بسیار آموختم.",
           who: "شرکت‌کننده‌ی آستانه · بعد از گزارش هفته‌ی دوم",
-          shot: { src: "/images/lab/voices/astaneh-voice-2.jpg", width: 744, height: 246, alt: "تصویر پیام اصلی" },
+          shot: { src: "/images/lab/voices/astaneh-voice-2-message.jpg", width: 462, height: 184, maxW: "max-w-[462px]", alt: "تصویر پیام اصلی" },
         },
         {
           text: "… آستانه هم بی‌نظیر بود؛ اگرچه من افتخار ادامه دادن نداشتم، ولی طی همون چند جلسه درس‌ها گرفتم.",
           who: "شرکت‌کننده‌ای که وسط دوره کنار کشید",
-          shot: { src: "/images/lab/voices/astaneh-voice-3.jpg", width: 476, height: 173, alt: "تصویر پیام اصلی، با جزئیات شخصیِ پوشانده‌شده" },
+          shot: { src: "/images/lab/voices/astaneh-voice-3.jpg", width: 476, height: 173, maxW: "max-w-[476px]", alt: "تصویر پیام اصلی، با جزئیات شخصیِ پوشانده‌شده" },
         },
       ],
     },
@@ -875,31 +875,31 @@ export function LabPage({ locale }: { locale: Locale }) {
 
       {/* ── Astaneh, in their own words ─────────────────────────────── */}
       <Section title={t.voices.title} lead={t.voices.lead}>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="flex flex-col gap-5">
           {t.voices.items.map((v, i) => (
-            <Reveal key={v.who} delay={i * 0.08}>
-              <Card tone={i === 0 ? "lit" : "raised"}>
-                <figure className="flex h-full flex-col gap-6">
+            <Reveal key={v.who} delay={0.06}>
+              <Card tone={i === 0 ? "lit" : "raised"} className="md:grid md:grid-cols-12 md:items-center md:gap-10 md:p-10">
+                <figure className="flex flex-col gap-5 md:col-span-5">
                   <Quote className="h-6 w-6 shrink-0 text-v3-light rtl:-scale-x-100" aria-hidden />
-                  <p className="flex-1 text-lg leading-relaxed text-v3-bone rtl:leading-loose">{v.text}</p>
+                  <p className="text-lg leading-relaxed text-v3-bone md:text-xl rtl:leading-loose">{v.text}</p>
                   <figcaption className="border-t border-v3-line/70 pt-4 text-sm text-v3-mute">{v.who}</figcaption>
-                  <a
-                    href={v.shot.src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group/shot flex flex-col gap-2 outline-none focus-visible:ring-2 focus-visible:ring-v3-light focus-visible:ring-offset-2 focus-visible:ring-offset-v3-ink"
-                  >
-                    <span className="text-xs text-v3-mute transition-colors group-hover/shot:text-v3-light">{t.voices.shotLabel} ↗</span>
-                    <Image
-                      src={v.shot.src}
-                      alt={v.shot.alt}
-                      width={v.shot.width}
-                      height={v.shot.height}
-                      sizes="(max-width: 768px) 90vw, 30vw"
-                      className="h-auto w-full rounded-lg border border-v3-line/70 opacity-90 transition-opacity duration-300 group-hover/shot:opacity-100"
-                    />
-                  </a>
                 </figure>
+                <a
+                  href={v.shot.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/shot flex flex-col items-center gap-2 md:col-span-7 outline-none focus-visible:ring-2 focus-visible:ring-v3-light focus-visible:ring-offset-2 focus-visible:ring-offset-v3-ink"
+                >
+                  <Image
+                    src={v.shot.src}
+                    alt={v.shot.alt}
+                    width={v.shot.width}
+                    height={v.shot.height}
+                    sizes="(max-width: 768px) 92vw, 760px"
+                    className={`h-auto w-full ${v.shot.maxW} rounded-xl border border-v3-line/70 shadow-[0_20px_60px_-30px_rgb(0_0_0/0.8)] transition-transform duration-500 group-hover/shot:-translate-y-0.5`}
+                  />
+                  <span className="text-xs text-v3-mute transition-colors group-hover/shot:text-v3-light">{t.voices.shotLabel} ↗</span>
+                </a>
               </Card>
             </Reveal>
           ))}
