@@ -14,7 +14,7 @@
 
 import Image from "next/image"
 import type { ReactNode } from "react"
-import { CheckCircle2, Gift, Linkedin, Send, Youtube } from "lucide-react"
+import { CheckCircle2, Gift, Linkedin, Quote, Send, Youtube } from "lucide-react"
 import type { Locale } from "@/components/home/v3/copy"
 import { localePath } from "@/lib/nav"
 import { ApplicationForm } from "@/components/lab/application-form"
@@ -81,6 +81,7 @@ type Copy = {
   lens: { title: ReactNode; lead: string; questions: string[]; after: string }
   fit: { yesTitle: string; yes: string[]; noTitle: string; no: string[] }
   photos: { title: string; lead: string; items: { src: string; alt: string; caption: string; span?: string }[] }
+  voices: { title: string; lead: string; note: string | null; items: { text: string; who: string }[] }
   perks: { title: string; body: string; cta: string } | null
   apply: { noticeTitle: string; noticeBody: string; title: string; lead: string; footer: string }
 }
@@ -251,6 +252,25 @@ const COPY: Record<Locale, Copy> = {
         { src: "/images/lab/cohort.jpg", alt: "Cohort teams at the York Region building", caption: "The last day of a cohort" },
         { src: "/images/lab/panel.jpg", alt: "Closing panel of the Digital Transformation programme", caption: "Closing panel — Toronto" },
         { src: "/images/lab/accelerator.jpg", alt: "End-of-programme celebration with the accelerator team", caption: "End of a cohort, with the accelerator team" },
+      ],
+    },
+    voices: {
+      title: "Astaneh, in their own words",
+      lead: "A few of the messages founders sent me after the cohort. No names. One of them is from someone who left part-way through.",
+      note: "Translated from Persian. Names withheld.",
+      items: [
+        {
+          text: "It was a really good programme. I never expected it to be like this. I've worked in several accelerators, but what you taught was in another league. … If anyone from the next cohort needs help, you can count on me.",
+          who: "Astaneh founder · Telegram message",
+        },
+        {
+          text: "I read the week-two report. In fact I read it several times. … It is the first time I have read a report like this from a mentor. … I learned a great deal from it.",
+          who: "Astaneh participant · after the week-two report",
+        },
+        {
+          text: "… Astaneh was unmatched too. Although I didn't have the honour of continuing, I learned lessons in those few sessions.",
+          who: "A participant who left mid-cohort",
+        },
       ],
     },
     perks: {
@@ -430,6 +450,25 @@ const COPY: Record<Locale, Copy> = {
         { src: "/images/lab/cohort.jpg", alt: "تیم‌های دوره در ساختمان منطقه‌ی یورک", caption: "روز آخر یک Cohort" },
         { src: "/images/lab/panel.jpg", alt: "پنل پایانی برنامه‌ی Digital Transformation", caption: "پنل پایانی — تورنتو" },
         { src: "/images/lab/accelerator.jpg", alt: "جشن پایان دوره با تیم شتاب‌دهنده", caption: "آخر دوره، با تیم شتاب‌دهنده" },
+      ],
+    },
+    voices: {
+      title: "آستانه، از زبان خودشان",
+      lead: "چند پیامی که بچه‌ها بعد از دوره برایم فرستادند — بدون اسم. یکی‌شان از کسی است که وسط راه کنار کشید.",
+      note: null,
+      items: [
+        {
+          text: "خیلی دوره‌ی خوبی بود واقعاً. اصلاً فکر نمی‌کردم این‌جوری باشه. با این‌که توی چند تا شتاب‌دهنده کار کردم، ولی واقعاً چیزهایی که شما یاد دادید تو یک لیگ دیگه بود. … اگر هم کسی از بچه‌های دوره‌ی بعد کمک خواست، می‌تونید روی من حساب کنید.",
+          who: "فاندر آستانه · پیام تلگرام",
+        },
+        {
+          text: "متن گزارش هفته‌ی دوم را خواندم. البته چند بار خواندم. … اولین باری است که چنین گزارشی از یک منتور می‌خوانم. … از متن گزارش هم بسیار آموختم.",
+          who: "شرکت‌کننده‌ی آستانه · بعد از گزارش هفته‌ی دوم",
+        },
+        {
+          text: "… آستانه هم بی‌نظیر بود؛ اگرچه من افتخار ادامه دادن نداشتم، ولی طی همون چند جلسه درس‌ها گرفتم.",
+          who: "شرکت‌کننده‌ای که وسط دوره کنار کشید",
+        },
       ],
     },
     perks: null,
@@ -823,6 +862,24 @@ export function LabPage({ locale }: { locale: Locale }) {
             </Reveal>
           ))}
         </div>
+      </Section>
+
+      {/* ── Astaneh, in their own words ─────────────────────────────── */}
+      <Section title={t.voices.title} lead={t.voices.lead}>
+        <div className="grid gap-4 md:grid-cols-3">
+          {t.voices.items.map((v, i) => (
+            <Reveal key={v.who} delay={i * 0.08}>
+              <Card tone={i === 0 ? "lit" : "raised"}>
+                <figure className="flex h-full flex-col gap-6">
+                  <Quote className="h-6 w-6 shrink-0 text-v3-light rtl:-scale-x-100" aria-hidden />
+                  <p className="flex-1 text-lg leading-relaxed text-v3-bone rtl:leading-loose">{v.text}</p>
+                  <figcaption className="border-t border-v3-line/70 pt-4 text-sm text-v3-mute">{v.who}</figcaption>
+                </figure>
+              </Card>
+            </Reveal>
+          ))}
+        </div>
+        {t.voices.note && <p className="mt-6 text-sm text-v3-mute">{t.voices.note}</p>}
       </Section>
 
       {/* ── Perk partners (English page) ────────────────────────────── */}
